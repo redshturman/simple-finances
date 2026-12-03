@@ -55,7 +55,7 @@ Rellena `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` y ejecuta `npm run dev`. 
 3. En **Environment Variables** añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 4. Pulsa **Deploy**. Cada `git push` a `main` redespliega.
 
-*Alternativa Cloudflare Pages:* Workers & Pages → Create → Pages → conectar Git; build command `npm run build`, directorio `dist`, y las mismas variables.
+*Alternativa Cloudflare Pages:* Workers & Pages → Create → Pages → conectar Git; build command `npm run build`, directorio `dist`, y las mismas variables (Cloudflare sirve `index.html` como fallback de la SPA). También con CLI: `npx wrangler pages deploy dist --project-name simple-finances --branch main` tras `npm run build` con las variables `VITE_*` definidas.
 
 ### 4. Compartir con tu pareja
 

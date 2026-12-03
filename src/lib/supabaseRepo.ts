@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Data, Expense, Household, Repo } from './types'
+import type { Data, Expense, Household, Repo, SavingEntry } from './types'
 
 export async function fetchHousehold(sb: SupabaseClient): Promise<Household | null> {
   const { data, error } = await sb.from('households').select('id,name,invite_code').limit(1)
@@ -28,20 +28,24 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
 
   return {
     async load(): Promise<Data> {
-      const [accounts, categories, budgets, months, expenses] = await Promise.all([
-        list<Data['accounts'][number]>('accounts', 'position'),
+      const [banks, categories, budgets, months, expenses, investments, savings] = await Promise.all([
+        list<Data['banks'][number]>('banks', 'position'),
         list<Data['categories'][number]>('categories', 'name'),
         list<Data['budgets'][number]>('budgets', 'name'),
         list<Data['months'][number]>('months', 'year'),
         list<Expense>('expenses', 'created_at'),
+        list<Data['investments'][number]>('investments', 'name'),
+        list<SavingEntry>('savings_entries', 'created_at'),
       ])
       return {
         household,
-        accounts,
+        banks,
         categories,
         budgets: budgets.map((b) => ({ ...b, amount: Number(b.amount) })),
         months,
         expenses: expenses.map((e) => ({ ...e, amount: Number(e.amount) })),
+        investments,
+        savings: savings.map((s) => ({ ...s, amount: Number(s.amount) })),
       }
     },
     async ensureMonth(year, month) {
@@ -55,33 +59,33 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
     },
     saveExpense: (e) => upsert('expenses', e),
     deleteExpense: (id) => remove('expenses', id),
-    saveAccount: (a) => upsert('accounts', a),
-    deleteAccount: (id) => remove('accounts', id),
+    saveBank: (b) => upsert('banks', b),
+    deleteBank: (id) => remove('banks', id),
     saveCategory: (c) => upsert('categories', c),
     deleteCategory: (id) => remove('categories', id),
     saveBudget: (b) => upsert('budgets', b),
     deleteBudget: (id) => remove('budgets', id),
+    saveInvestment: (i) => upsert('investments', i),
+    deleteInvestment: (id) => remove('investments', id),
+    saveSaving: (s) => upsert('savings_entries', s),
+    deleteSaving: (id) => remove('savings_entries', id),
     async copyMonth(fromId, toId) {
-      const { data, error } = await sb.from('expenses').select('*').eq('month_id', fromId)
-      check(error)
-      const rows = (data ?? []).map((e: Expense) => ({
-        household_id: hid,
-        month_id: toId,
-        account_id: e.account_id,
-        category_id: e.category_id,
-        name: e.name,
-        amount: e.amount,
-        paid: false,
+      const [ex, sv] = await Promise.all([
+        sb.from('expenses').select('*').eq('month_id', fromId),
+        sb.from('savings_entries').select('*').eq('month_id', fromId),
+      ])
+      check(ex.error)
+      check(sv.error)
+      const expenses = (ex.data ?? []).map((e: Expense) => ({
+        household_id: hid, month_id: toId, bank_id: e.bank_id, category_id: e.category_id,
+        name: e.name, amount: e.amount, paid: false,
       }))
-      if (rows.length) {
-        const res = await sb.from('expenses').insert(rows)
-        check(res.error)
-      }
-      return rows.length
-    },
-    async seedExample() {
-      const { error } = await sb.rpc('seed_example_data', { hid })
-      check(error)
+      const savings = (sv.data ?? []).map((s: SavingEntry) => ({
+        household_id: hid, month_id: toId, kind: s.kind, investment_id: s.investment_id, amount: s.amount,
+      }))
+      if (expenses.length) check((await sb.from('expenses').insert(expenses)).error)
+      if (savings.length) check((await sb.from('savings_entries').insert(savings)).error)
+      return expenses.length + savings.length
     },
   }
 }

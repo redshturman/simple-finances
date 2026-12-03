@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Finance } from '../lib/useFinance'
-import type { Expense } from '../lib/types'
-import { money, totals } from '../lib/format'
+import type { Expense, SavingEntry } from '../lib/types'
+import { savingTotals, totals } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import MonthSwitcher from '../components/MonthSwitcher'
 import CopyPrevButton from '../components/CopyPrevButton'
 import ExpenseDialog from '../components/ExpenseDialog'
+import SavingDialog from '../components/SavingDialog'
 
 function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
@@ -16,41 +18,51 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: stri
   )
 }
 
-export default function MonthPage({ fin }: { fin: Finance }) {
+export default function MonthPage({ fin, goSettings }: { fin: Finance; goSettings: () => void }) {
+  const { t, money } = useI18n()
   const { data, month, act, repo, key, setKey } = fin
   const [editing, setEditing] = useState<Partial<Expense> | null>(null)
+  const [saving, setSaving] = useState<Partial<SavingEntry> | null>(null)
   if (!data) return null
 
   const expenses = month ? data.expenses.filter((e) => e.month_id === month.id) : []
-  const t = totals(expenses, data)
+  const entries = month ? data.savings.filter((s) => s.month_id === month.id) : []
+  const t0 = totals(expenses, data)
+  const st = month ? savingTotals(data, month.id) : { ahorro: 0, inversion: 0 }
   const cat = new Map(data.categories.map((c) => [c.id, c]))
-  const orphan = expenses.filter((e) => !e.account_id || !data.accounts.some((a) => a.id === e.account_id))
+  const inv = new Map(data.investments.map((i) => [i.id, i]))
+  const orphan = expenses.filter((e) => !e.bank_id || !data.banks.some((a) => a.id === e.bank_id))
 
   const save = (e: Omit<Expense, 'id' | 'month_id'> & { id?: string }) => {
     if (!month) return
     setEditing(null)
     void act(() => repo.saveExpense({ ...e, month_id: month.id }))
   }
+  const saveSaving = (e: Omit<SavingEntry, 'id' | 'month_id'> & { id?: string }) => {
+    if (!month) return
+    setSaving(null)
+    void act(() => repo.saveSaving({ ...e, month_id: month.id }))
+  }
 
   const card = (id: string, name: string, color: string, list: Expense[]) => {
-    const sub = list.reduce((s, e) => s + e.amount, 0)
+    const net = totals(list, data).neto
     return (
       <section key={id} className="card overflow-hidden !p-0">
         <header className="flex items-center justify-between px-4 py-3 text-white" style={{ background: color }}>
           <h2 className="font-bold">{name}</h2>
-          <span className="text-lg font-extrabold">{money(sub)}</span>
+          <span className="text-lg font-extrabold">{money(net)}</span>
         </header>
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-          {list.length === 0 && <li className="px-4 py-3 text-sm text-slate-400">Sin gastos</li>}
+          {list.length === 0 && <li className="px-4 py-3 text-sm text-slate-400">{t('month.none')}</li>}
           {list.map((e) => {
             const c = cat.get(e.category_id ?? '')
-            const isPayback = c?.kind === 'payback'
+            const isRefund = c?.kind === 'reembolso'
             return (
               <li key={e.id} className="flex items-center gap-2 px-3 py-2">
                 <button
                   role="checkbox"
                   aria-checked={e.paid}
-                  aria-label={`Pagado: ${e.name}`}
+                  aria-label={t('month.paid', { name: e.name })}
                   onClick={() => void act(() => repo.saveExpense({ ...e, paid: !e.paid }))}
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${
                     e.paid ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
@@ -66,14 +78,14 @@ export default function MonthPage({ fin }: { fin: Finance }) {
                     </span>
                   )}
                 </div>
-                <span className={`font-semibold tabular-nums ${isPayback ? 'text-teal-600' : ''}`}>
-                  {isPayback ? '+' : ''}{money(e.amount)}
+                <span className={`font-semibold tabular-nums ${isRefund ? 'text-teal-600' : ''}`}>
+                  {isRefund ? '+' : ''}{money(e.amount)}
                 </span>
-                <button className="p-1 text-slate-400 hover:text-sky-500" aria-label="Editar" onClick={() => setEditing(e)}>
+                <button className="p-1 text-slate-400 hover:text-sky-500" aria-label={t('common.edit')} onClick={() => setEditing(e)}>
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button className="p-1 text-slate-400 hover:text-rose-500" aria-label="Eliminar"
-                  onClick={() => { if (confirm(`¿Eliminar "${e.name}"?`)) void act(() => repo.deleteExpense(e.id)) }}>
+                <button className="p-1 text-slate-400 hover:text-rose-500" aria-label={t('common.delete')}
+                  onClick={() => { if (confirm(t('month.confirmDel', { name: e.name }))) void act(() => repo.deleteExpense(e.id)) }}>
                   <Trash2 className="h-4 w-4" />
                 </button>
               </li>
@@ -82,9 +94,9 @@ export default function MonthPage({ fin }: { fin: Finance }) {
         </ul>
         <button
           className="w-full px-4 py-2 text-left text-sm font-semibold text-emerald-600 hover:bg-slate-50 dark:hover:bg-slate-800"
-          onClick={() => setEditing({ account_id: id === 'none' ? null : id })}
+          onClick={() => setEditing({ bank_id: id === 'none' ? null : id })}
         >
-          + Añadir gasto
+          {t('month.add')}
         </button>
       </section>
     )
@@ -95,18 +107,26 @@ export default function MonthPage({ fin }: { fin: Finance }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MonthSwitcher k={key} onChange={setKey} />
         <div className="flex flex-wrap gap-2">
-          {expenses.length === 0 && <CopyPrevButton fin={fin} />}
+          {expenses.length === 0 && entries.length === 0 && <CopyPrevButton fin={fin} />}
           <button className="btn-primary" onClick={() => setEditing({})}>
-            <Plus className="h-4 w-4" /> Nuevo gasto
+            <Plus className="h-4 w-4" /> {t('month.new')}
           </button>
         </div>
       </div>
 
+      {data.banks.length === 0 && expenses.length === 0 && (
+        <div className="card space-y-2 text-center">
+          <h2 className="text-lg font-bold">{t('empty.title')}</h2>
+          <p className="text-sm text-slate-500">{t('empty.text')}</p>
+          <button className="btn-primary" onClick={goSettings}>{t('empty.go')}</button>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Total del mes" value={money(t.neto)} tone="bg-gradient-to-br from-emerald-500 to-teal-600" />
-        <Stat label="Gastos" value={money(t.gastos)} tone="bg-gradient-to-br from-rose-500 to-orange-500" />
-        <Stat label="Paybacks" value={money(t.paybacks)} tone="bg-gradient-to-br from-sky-500 to-indigo-500" />
-        <Stat label="Pendiente de pagar" value={money(t.pendiente)} tone="bg-gradient-to-br from-amber-500 to-yellow-500" />
+        <Stat label={t('month.total')} value={money(t0.neto)} tone="bg-gradient-to-br from-emerald-500 to-teal-600" />
+        <Stat label={t('month.expenses')} value={money(t0.gastos)} tone="bg-gradient-to-br from-rose-500 to-orange-500" />
+        <Stat label={t('month.refunds')} value={money(t0.reembolsos)} tone="bg-gradient-to-br from-sky-500 to-indigo-500" />
+        <Stat label={t('month.pending')} value={money(t0.pendiente)} tone="bg-gradient-to-br from-amber-500 to-yellow-500" />
       </div>
 
       {data.budgets.length > 0 && (
@@ -133,11 +153,48 @@ export default function MonthPage({ fin }: { fin: Finance }) {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {data.accounts.map((a) => card(a.id, a.name, a.color, expenses.filter((e) => e.account_id === a.id)))}
-        {orphan.length > 0 && card('none', 'Sin cuenta', '#94a3b8', orphan)}
+        {data.banks.map((a) => card(a.id, a.name, a.color, expenses.filter((e) => e.bank_id === a.id)))}
+        {orphan.length > 0 && card('none', t('month.noBankCard'), '#94a3b8', orphan)}
       </div>
 
+      <section className="card overflow-hidden !p-0">
+        <header className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white">
+          <h2 className="font-bold">{t('sav.title')}</h2>
+          <span className="text-sm font-semibold">
+            {t('sav.saved')}: {money(st.ahorro)} · {t('sav.invested')}: {money(st.inversion)}
+          </span>
+        </header>
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {entries.length === 0 && <li className="px-4 py-3 text-sm text-slate-400">{t('sav.none')}</li>}
+          {entries.map((s) => (
+            <li key={s.id} className="flex items-center gap-2 px-3 py-2">
+              <span className={`rounded-full px-2 text-xs text-white ${s.kind === 'ahorro' ? 'bg-emerald-500' : 'bg-indigo-500'}`}>
+                {s.kind === 'ahorro' ? t('sav.saving') : t('sav.investment')}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {s.kind === 'inversion' ? (inv.get(s.investment_id ?? '')?.name ?? t('common.unspecified')) : ''}
+              </span>
+              <span className="font-semibold tabular-nums">{money(s.amount)}</span>
+              <button className="p-1 text-slate-400 hover:text-sky-500" aria-label={t('common.edit')} onClick={() => setSaving(s)}>
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button className="p-1 text-slate-400 hover:text-rose-500" aria-label={t('common.delete')}
+                onClick={() => { if (confirm(t('month.confirmDel', { name: money(s.amount) }))) void act(() => repo.deleteSaving(s.id)) }}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button
+          className="w-full px-4 py-2 text-left text-sm font-semibold text-emerald-600 hover:bg-slate-50 dark:hover:bg-slate-800"
+          onClick={() => setSaving({})}
+        >
+          {t('sav.add')}
+        </button>
+      </section>
+
       <ExpenseDialog data={data} expense={editing} onClose={() => setEditing(null)} onSave={save} />
+      <SavingDialog data={data} entry={saving} onClose={() => setSaving(null)} onSave={saveSaving} />
     </div>
   )
 }

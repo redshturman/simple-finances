@@ -20,7 +20,7 @@ export function useFinance(repo: Repo) {
         await reload()
         return r
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Error inesperado')
+        setError(e instanceof Error ? e.message : 'Error')
         return undefined
       }
     },
@@ -36,7 +36,7 @@ export function useFinance(repo: Repo) {
         const d = await repo.load()
         if (!cancelled) setData(d)
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Error al cargar')
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Error')
       }
     })()
     return () => {

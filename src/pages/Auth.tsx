@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { useI18n } from '../lib/i18n'
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export function AuthScreen() {
+  const { t, lang, setLang } = useI18n()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,33 +35,36 @@ export function AuthScreen() {
         : await sb.auth.signUp({ email, password })
     setBusy(false)
     if (error) setMsg(error.message)
-    else if (mode === 'signup' && !data.session)
-      setMsg('Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.')
+    else if (mode === 'signup' && !data.session) setMsg(t('auth.created'))
   }
 
   return (
-    <Frame title="Finanzas del hogar">
+    <Frame title={t('auth.title')}>
       <form onSubmit={submit} className="space-y-3">
-        <input className="w-full" type="email" required placeholder="Correo electrónico" value={email}
+        <input className="w-full" type="email" required placeholder={t('auth.email')} value={email}
           onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <input className="w-full" type="password" required minLength={6} placeholder="Contraseña (mín. 6)"
+        <input className="w-full" type="password" required minLength={6} placeholder={t('auth.password')}
           value={password} onChange={(e) => setPassword(e.target.value)}
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
         {msg && <p className="text-sm text-rose-600">{msg}</p>}
         <button className="btn-primary w-full" disabled={busy}>
-          {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
+          {mode === 'login' ? t('auth.login') : t('auth.signup')}
         </button>
       </form>
       <button className="w-full text-sm text-sky-600 underline"
         onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-        {mode === 'login' ? '¿Primera vez? Crea tu cuenta' : 'Ya tengo cuenta'}
+        {mode === 'login' ? t('auth.first') : t('auth.have')}
+      </button>
+      <button className="w-full text-xs text-slate-500 underline" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>
+        {lang === 'es' ? 'English' : 'Español'}
       </button>
     </Frame>
   )
 }
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
-  const [name, setName] = useState('Nuestro hogar')
+  const { t } = useI18n()
+  const [name, setName] = useState(t('onb.default'))
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
 
@@ -71,25 +76,25 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Frame title="Configura tu hogar">
+    <Frame title={t('onb.title')}>
       <div className="space-y-2">
-        <p className="text-sm text-slate-500">Crea un hogar nuevo (tú serás el primer miembro):</p>
+        <p className="text-sm text-slate-500">{t('onb.createHint')}</p>
         <input className="w-full" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn-primary w-full" onClick={() => void call('create_household', { hname: name })}>
-          Crear hogar
+          {t('onb.create')}
         </button>
       </div>
       <hr className="border-slate-200 dark:border-slate-700" />
       <div className="space-y-2">
-        <p className="text-sm text-slate-500">…o únete con el código de invitación de tu pareja:</p>
-        <input className="w-full" placeholder="Código" value={code} onChange={(e) => setCode(e.target.value)} />
+        <p className="text-sm text-slate-500">{t('onb.joinHint')}</p>
+        <input className="w-full" placeholder={t('onb.code')} value={code} onChange={(e) => setCode(e.target.value)} />
         <button className="btn-ghost w-full" onClick={() => void call('join_household', { code })}>
-          Unirme
+          {t('onb.join')}
         </button>
       </div>
       {msg && <p className="text-sm text-rose-600">{msg}</p>}
       <button className="w-full text-sm text-slate-500 underline" onClick={() => void supabase!.auth.signOut()}>
-        Cerrar sesión
+        {t('common.signOut')}
       </button>
     </Frame>
   )

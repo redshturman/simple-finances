@@ -1,27 +1,16 @@
-import type { Data, Expense, MonthRow } from './types'
+import type { Data, Expense } from './types'
+import type { Money } from './i18n'
 
-const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-]
-
-export const monthLabel = (m: Pick<MonthRow, 'year' | 'month'>) =>
-  `${MESES[m.month - 1]} ${String(m.year).slice(-2)}`
-export const monthShort = (m: Pick<MonthRow, 'year' | 'month'>) =>
-  `${MESES[m.month - 1].slice(0, 3)} ${String(m.year).slice(-2)}`
-export const monthKey = (m: Pick<MonthRow, 'year' | 'month'>) => m.year * 12 + m.month - 1
+export const monthKey = (m: { year: number; month: number }) => m.year * 12 + m.month - 1
 export const fromKey = (k: number) => ({ year: Math.floor(k / 12), month: (k % 12) + 1 })
 export const currentKey = () => {
   const d = new Date()
   return d.getFullYear() * 12 + d.getMonth()
 }
 
-const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-export const money = (n: number) => eur.format(n)
-
 export interface Totals {
   gastos: number
-  paybacks: number
+  reembolsos: number
   neto: number
   pendiente: number
 }
@@ -29,17 +18,16 @@ export interface Totals {
 export function totals(expenses: Expense[], data: Data): Totals {
   const kind = new Map(data.categories.map((c) => [c.id, c.kind]))
   let gastos = 0
-  let paybacks = 0
+  let reembolsos = 0
   let pendiente = 0
   for (const e of expenses) {
-    const isPayback = e.category_id ? kind.get(e.category_id) === 'payback' : false
-    if (isPayback) paybacks += e.amount
+    if (e.category_id && kind.get(e.category_id) === 'reembolso') reembolsos += e.amount
     else {
       gastos += e.amount
       if (!e.paid) pendiente += e.amount
     }
   }
-  return { gastos, paybacks, neto: gastos - paybacks, pendiente }
+  return { gastos, reembolsos, neto: gastos - reembolsos, pendiente }
 }
 
 export const round2 = (n: number) => Math.round(n * 100) / 100
@@ -49,33 +37,50 @@ export function parseAmount(s: string): number {
   return Number.isFinite(n) ? n : NaN
 }
 
-export function toCsv(data: Data): string {
-  const acc = new Map(data.accounts.map((a) => [a.id, a.name]))
+export function savingTotals(data: Data, monthId: string) {
+  let ahorro = 0
+  let inversion = 0
+  for (const s of data.savings) {
+    if (s.month_id !== monthId) continue
+    if (s.kind === 'ahorro') ahorro += s.amount
+    else inversion += s.amount
+  }
+  return { ahorro, inversion }
+}
+
+export function toCsv(data: Data, i: Money): string {
+  const bank = new Map(data.banks.map((a) => [a.id, a.name]))
   const cat = new Map(data.categories.map((c) => [c.id, c.name]))
+  const inv = new Map(data.investments.map((c) => [c.id, c.name]))
   const mon = new Map(data.months.map((m) => [m.id, m]))
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`
-  const rows = [['Mes', 'Cuenta', 'Categoría', 'Concepto', 'Importe', 'Pagado'].join(';')]
-  const sorted = [...data.expenses].sort(
-    (a, b) => monthKey(mon.get(a.month_id)!) - monthKey(mon.get(b.month_id)!),
-  )
-  for (const e of sorted) {
-    const m = mon.get(e.month_id)
-    rows.push(
-      [
-        m ? monthLabel(m) : '',
-        q(acc.get(e.account_id ?? '') ?? ''),
-        q(cat.get(e.category_id ?? '') ?? ''),
-        q(e.name),
-        String(e.amount).replace('.', ','),
-        e.paid ? 'Sí' : 'No',
-      ].join(';'),
-    )
+  const num = (n: number) => String(n).replace('.', ',')
+  const label = (id: string) => {
+    const m = mon.get(id)
+    return m ? i.monthLabel(m) : ''
+  }
+  const order = (id: string) => {
+    const m = mon.get(id)
+    return m ? monthKey(m) : 0
+  }
+  const rows = [[i.t('csv.month'), i.t('csv.type'), i.t('csv.bank'), i.t('csv.category'), i.t('csv.concept'), i.t('csv.amount'), i.t('csv.paid')].join(';')]
+  for (const e of [...data.expenses].sort((a, b) => order(a.month_id) - order(b.month_id))) {
+    rows.push([
+      label(e.month_id), i.t('csv.expense'), q(bank.get(e.bank_id ?? '') ?? ''), q(cat.get(e.category_id ?? '') ?? ''),
+      q(e.name), num(e.amount), e.paid ? i.t('common.yes') : i.t('common.no'),
+    ].join(';'))
+  }
+  for (const s of [...data.savings].sort((a, b) => order(a.month_id) - order(b.month_id))) {
+    rows.push([
+      label(s.month_id), i.t(s.kind === 'ahorro' ? 'csv.saving' : 'csv.investment'), '', '',
+      q(inv.get(s.investment_id ?? '') ?? ''), num(s.amount), '',
+    ].join(';'))
   }
   return '\uFEFF' + rows.join('\n')
 }
 
-export function downloadCsv(data: Data) {
-  const url = URL.createObjectURL(new Blob([toCsv(data)], { type: 'text/csv;charset=utf-8' }))
+export function downloadCsv(data: Data, i: Money) {
+  const url = URL.createObjectURL(new Blob([toCsv(data, i)], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
   a.download = 'finanzas.csv'

@@ -1,11 +1,13 @@
-export type CategoryKind = 'gasto' | 'payback'
+export type CategoryKind = 'gasto' | 'reembolso'
+export type SavingKind = 'ahorro' | 'inversion'
+export type InvestmentType = 'etf' | 'fondo' | 'acciones' | 'cripto' | 'otro'
 
 export interface Household {
   id: string
   name: string
   invite_code: string
 }
-export interface Account {
+export interface Bank {
   id: string
   name: string
   color: string
@@ -31,36 +33,53 @@ export interface MonthRow {
 export interface Expense {
   id: string
   month_id: string
-  account_id: string | null
+  bank_id: string | null
   category_id: string | null
   name: string
   amount: number
   paid: boolean
 }
+export interface Investment {
+  id: string
+  name: string
+  type: InvestmentType
+}
+export interface SavingEntry {
+  id: string
+  month_id: string
+  kind: SavingKind
+  investment_id: string | null
+  amount: number
+}
 
 export interface Data {
   household: Household
-  accounts: Account[]
+  banks: Bank[]
   categories: Category[]
   budgets: Budget[]
   months: MonthRow[]
   expenses: Expense[]
+  investments: Investment[]
+  savings: SavingEntry[]
 }
 
-export type NewExpense = Omit<Expense, 'id'> & { id?: string }
+type New<T extends { id: string }> = Omit<T, 'id'> & { id?: string }
 
 /** Capa de datos: la implementan Supabase y el modo demo local. */
 export interface Repo {
   load(): Promise<Data>
   ensureMonth(year: number, month: number): Promise<MonthRow>
-  saveExpense(e: NewExpense): Promise<void>
+  saveExpense(e: New<Expense>): Promise<void>
   deleteExpense(id: string): Promise<void>
-  saveAccount(a: Omit<Account, 'id'> & { id?: string }): Promise<void>
-  deleteAccount(id: string): Promise<void>
-  saveCategory(c: Omit<Category, 'id'> & { id?: string }): Promise<void>
+  saveBank(b: New<Bank>): Promise<void>
+  deleteBank(id: string): Promise<void>
+  saveCategory(c: New<Category>): Promise<void>
   deleteCategory(id: string): Promise<void>
-  saveBudget(b: Omit<Budget, 'id'> & { id?: string }): Promise<void>
+  saveBudget(b: New<Budget>): Promise<void>
   deleteBudget(id: string): Promise<void>
+  saveInvestment(i: New<Investment>): Promise<void>
+  deleteInvestment(id: string): Promise<void>
+  saveSaving(s: New<SavingEntry>): Promise<void>
+  deleteSaving(id: string): Promise<void>
   copyMonth(fromId: string, toId: string): Promise<number>
-  seedExample(): Promise<void>
 }

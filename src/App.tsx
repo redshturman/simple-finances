@@ -6,9 +6,11 @@ import { fetchHousehold, supabaseRepo } from './lib/supabaseRepo'
 import type { Household } from './lib/types'
 import Shell from './components/Shell'
 import { AuthScreen, Onboarding } from './pages/Auth'
+import { useI18n } from './lib/i18n'
 
 function Loading() {
-  return <div className="grid min-h-screen place-items-center text-slate-500">Cargando…</div>
+  const { t } = useI18n()
+  return <div className="grid min-h-screen place-items-center text-slate-500">{t('common.loading')}</div>
 }
 
 function DemoApp() {

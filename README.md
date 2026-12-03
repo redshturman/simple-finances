@@ -1,18 +1,19 @@
 # Finanzas del hogar
 
-PWA para sustituir la hoja de cálculo mensual: gastos por cuenta, categorías con colores, historial, gráficos y presupuestos. Funciona en PC, tablet y móvil, se puede instalar como app y los datos se comparten entre dos personas (hogar). Todo gratis.
+PWA para sustituir la hoja de cálculo mensual: gastos por banco, categorías con colores, historial, gráficos, presupuestos y seguimiento de ahorro e inversión. Funciona en PC, tablet y móvil, se puede instalar como app y los datos se comparten entre dos personas (hogar). Todo gratis.
 
 **Stack:** React + Vite + TypeScript + Tailwind + Recharts · Supabase (Postgres + Auth) · Vercel (o Cloudflare Pages).
 
 ## Funciones
 
-- **Mes**: tarjetas de colores por cuenta (Triodos, Personal BBVA, Gastos conjuntos…), totales automáticos, check de “pagado”, añadir/editar/eliminar rápido y tarjetas de presupuesto fijo (Casa, Comida, Glovo).
+- **Mes**: tarjetas de colores por banco, totales automáticos, check de “pagado”, añadir/editar/eliminar rápido, tarjetas de presupuesto fijo y sección **Ahorro e inversión** (cuánto ahorras, cuánto inviertes y en qué inversión).
 - **Historial**: todos los meses con su total, botón **Copiar mes anterior** (los gastos se copian como “no pagados”) y exportación a **CSV**.
-- **Gráficos**: donut por categoría, evolución mensual y presupuesto vs real.
-- **Ajustes**: cuentas, categorías (con color y tipo *payback*), presupuestos y código de invitación.
+- **Gráficos**: donut por categoría, evolución mensual, presupuesto vs real, ahorro vs inversión por mes y reparto por inversión.
+- **Ajustes**: idioma (Español/English), bancos, categorías (con color y tipo *reembolso*), presupuestos, inversiones y código de invitación.
+- La app **no trae nada predefinido**: empiezas vacío y creas tus bancos, categorías, presupuestos e inversiones.
 - Modo oscuro, instalable (PWA) y responsive.
 
-Cómo se calcula: *Total del mes = gastos − paybacks*. Las categorías de tipo **payback** son dinero que te devuelven. El gasto real de cada presupuesto es la suma de los gastos del mes en su categoría.
+Cómo se calcula: *Total del mes = gastos − reembolsos*. Las categorías de tipo **reembolso** son dinero que te devuelven. El ahorro y la inversión se apuntan aparte y no cuentan en el total del mes. El gasto real de cada presupuesto es la suma de los gastos del mes en su categoría.
 
 ## Probar en local (modo demo)
 
@@ -23,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Sin variables de entorno la app arranca en **modo demo** (datos en el navegador). En *Ajustes* puedes pulsar “Cargar datos de ejemplo”.
+Sin variables de entorno la app arranca en **modo demo** (datos en el navegador).
 
 Otros scripts: `npm run build`, `npm run typecheck`, `npm run lint`.
 
@@ -43,7 +44,7 @@ Otros scripts: `npm run build`, `npm run typecheck`, `npm run lint`.
 cp .env.example .env     # en Windows: copy .env.example .env
 ```
 
-Rellena `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` y ejecuta `npm run dev`. Crea tu cuenta, pulsa **Crear hogar** y listo. Para cargar los datos del Excel de ejemplo usa *Ajustes → Cargar datos de ejemplo* (o ejecuta [`supabase/seed.sql`](supabase/seed.sql) en el SQL Editor).
+Rellena `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` y ejecuta `npm run dev`. Crea tu cuenta, pulsa **Crear hogar** y listo.
 
 > La clave `anon` es pública por diseño; la seguridad la dan las políticas RLS. **No subas nunca la clave `service_role`**. El archivo `.env` está en `.gitignore`.
 
@@ -70,7 +71,7 @@ Ambos veréis y editaréis los mismos datos. Otros hogares no pueden ver nada gr
 
 ## Modelo de datos y seguridad
 
-`households` (hogar + `invite_code`) ← `household_members` (usuario ↔ hogar). Todas las tablas (`accounts`, `categories`, `budgets`, `months`, `expenses`) llevan `household_id` y sus políticas RLS usan `is_member(household_id)`. Los miembros solo se crean con las funciones `create_household` y `join_household`, por lo que nadie puede añadirse a un hogar ajeno sin el código.
+`households` (hogar + `invite_code`) ← `household_members` (usuario ↔ hogar). Todas las tablas (`banks`, `categories`, `budgets`, `months`, `expenses`, `investments`, `savings_entries`) llevan `household_id` y sus políticas RLS usan `is_member(household_id)`. Los miembros solo se crean con las funciones `create_household` y `join_household`, por lo que nadie puede añadirse a un hogar ajeno sin el código.
 
 ## Estructura
 
@@ -78,7 +79,7 @@ Ambos veréis y editaréis los mismos datos. Otros hogares no pueden ver nada gr
 src/lib        tipos, formato, repositorios (Supabase y demo local)
 src/pages      Mes, Historial, Gráficos, Ajustes, acceso
 src/components Shell, diálogo de gasto, selector de mes
-supabase/      migración SQL con RLS y datos de ejemplo
+supabase/      migración SQL con RLS (sin datos precargados)
 ```
 
 Para regenerar los iconos PWA: `npm run icons`.

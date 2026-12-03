@@ -36,7 +36,7 @@ export default function Shell({ repo, demo, email, onSignOut }: Props) {
     <div className="min-h-screen md:flex">
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:static md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-3">
         <div className="hidden items-center gap-2 px-2 py-3 text-lg font-bold md:flex">
-          <img src="/icon.svg" alt="" className="h-8 w-8 rounded-lg" /> {t('app.name')}
+          <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" /> {t('app.name')}
         </div>
         {TABS.map(({ id, label, icon: Icon }) => (
           <button

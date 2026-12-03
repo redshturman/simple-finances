@@ -7,7 +7,7 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-emerald-400 via-sky-400 to-indigo-500 p-4">
       <div className="card w-full max-w-sm space-y-4">
         <div className="text-center">
-          <img src="/icon.svg" alt="" className="mx-auto mb-2 h-14 w-14 rounded-2xl" />
+          <img src="/logo.png" alt="" className="mx-auto mb-2 h-16 w-16 rounded-2xl" />
           <h1 className="text-xl font-bold">{title}</h1>
         </div>
         {children}

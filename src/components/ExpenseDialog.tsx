@@ -55,6 +55,8 @@ export default function ExpenseDialog({ data, expense, onClose, onSave }: Props)
     setAmount(expense.amount != null ? String(expense.amount).replace('.', ',') : '')
     setBankId(expense.bank_id ?? data.banks[0]?.id ?? '')
     setCategoryId(expense.category_id ?? '')
+    setOpen(true)
+    setHi(-1)
   }, [expense, data.banks])
 
   const suggestions = useMemo(
@@ -103,6 +105,7 @@ export default function ExpenseDialog({ data, expense, onClose, onSave }: Props)
           <input className="w-full" autoFocus autoComplete="off" placeholder={t('dlg.concept')} value={name}
             onChange={(e) => { setName(e.target.value); setOpen(true); setHi(-1) }}
             onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             onKeyDown={(e) => {
               if (!open || suggestions.length === 0) return

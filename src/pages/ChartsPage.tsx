@@ -82,7 +82,7 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
               <div className="h-64">
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={donut} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
+                    <Pie isAnimationActive={false} data={donut} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
                       {donut.map((d) => <Cell key={d.name} fill={d.color} />)}
                     </Pie>
                     <Tooltip formatter={tip} />
@@ -113,8 +113,8 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                   <YAxis />
                   <Tooltip formatter={tip} />
                   <Legend />
-                  <Bar dataKey={t('chart.budgetS')} fill="#38bdf8" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey={t('chart.real')} fill="#f97316" radius={[6, 6, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey={t('chart.budgetS')} fill="#38bdf8" radius={[6, 6, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey={t('chart.real')} fill="#f97316" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -132,9 +132,9 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                   <YAxis />
                   <Tooltip formatter={tip} />
                   <Legend />
-                  <Bar dataKey={t('chart.income')} fill="#10b981" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey={t('chart.spent')} fill="#f97316" radius={[6, 6, 0, 0]} />
-                  <Line type="monotone" dataKey={t('chart.remaining')} stroke="#0ea5e9" strokeWidth={3} dot={{ r: 4 }} />
+                  <Bar isAnimationActive={false} dataKey={t('chart.income')} fill="#10b981" radius={[6, 6, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey={t('chart.spent')} fill="#f97316" radius={[6, 6, 0, 0]} />
+                  <Line isAnimationActive={false} type="monotone" dataKey={t('chart.remaining')} stroke="#0ea5e9" strokeWidth={3} dot={{ r: 4 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -152,8 +152,8 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                   <YAxis />
                   <Tooltip formatter={tip} />
                   <Legend />
-                  <Line type="monotone" dataKey={t('chart.expenses')} stroke="#ef4444" strokeWidth={3} dot={{ r: 4 }} />
-                  <Line type="monotone" dataKey={t('chart.net')} stroke="#10b981" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line isAnimationActive={false} type="monotone" dataKey={t('chart.expenses')} stroke="#ef4444" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line isAnimationActive={false} type="monotone" dataKey={t('chart.net')} stroke="#10b981" strokeWidth={3} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -171,8 +171,8 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                   <YAxis />
                   <Tooltip formatter={tip} />
                   <Legend />
-                  <Bar dataKey={t('sav.saving')} stackId="s" fill="#10b981" />
-                  <Bar dataKey={t('sav.investment')} stackId="s" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey={t('sav.saving')} stackId="s" fill="#10b981" />
+                  <Bar isAnimationActive={false} dataKey={t('sav.investment')} stackId="s" fill="#6366f1" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -186,7 +186,7 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
               <div className="h-56">
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={invPie} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
+                    <Pie isAnimationActive={false} data={invPie} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
                       {invPie.map((d) => <Cell key={d.name} fill={d.color} />)}
                     </Pie>
                     <Tooltip formatter={tip} />

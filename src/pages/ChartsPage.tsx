@@ -5,12 +5,26 @@ import {
 import type { Finance } from '../lib/useFinance'
 import { monthKey, monthSummary, round2, savingTotals, totals } from '../lib/format'
 import { useI18n } from '../lib/i18n'
+import { useTheme } from '../lib/theme'
 import MonthSwitcher from '../components/MonthSwitcher'
 
 const PALETTE = ['#6366f1', '#0ea5e9', '#14b8a6', '#f59e0b', '#ec4899', '#8b5cf6', '#22c55e', '#f97316']
 
+/** En tema oscuro aclara los colores muy oscuros para que se vean sobre el fondo. */
+function chartColor(hex: string, dark: boolean): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!dark || !m) return hex
+  const n = parseInt(m[1], 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255
+  if (lum >= 0.35) return hex
+  const f = (0.35 - lum) / (1 - lum) + 0.15
+  return '#' + rgb.map((v) => Math.round(v + (255 - v) * f).toString(16).padStart(2, '0')).join('')
+}
+
 export default function ChartsPage({ fin }: { fin: Finance }) {
-  const { t, money, monthShort } = useI18n()
+  const { t, money, percent, monthShort } = useI18n()
+  const { dark } = useTheme()
   const { data, month, key, setKey } = fin
   if (!data) return null
   const tip = (v: unknown) => money(Number(v))
@@ -68,6 +82,12 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
     value: round2(value),
   }))
 
+  const donutTotal = donut.reduce((s, d) => s + d.value, 0)
+  const invTotal = invPie.reduce((s, d) => s + d.value, 0)
+  const share = (v: number, total: number) => (total > 0 ? percent(v / total) : '')
+  const tipDonut = (v: unknown) => ` · ${share(Number(v), donutTotal)}`
+  const tipInv = (v: unknown) => ` · ${share(Number(v), invTotal)}`
+
   const empty = <p className="py-16 text-center text-slate-400">{t('common.noData')}</p>
   const hasSav = savEvo.some((r) => r[t('sav.saving')] || r[t('sav.investment')])
 
@@ -83,18 +103,18 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                 <ResponsiveContainer>
                   <PieChart>
                     <Pie isAnimationActive={false} data={donut} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
-                      {donut.map((d) => <Cell key={d.name} fill={d.color} />)}
+                      {donut.map((d) => <Cell key={d.name} fill={chartColor(d.color, dark)} stroke={dark ? "#94a3b8" : "#ffffff"} strokeWidth={1} />)}
                     </Pie>
-                    <Tooltip formatter={tip} />
+                    <Tooltip formatter={tipDonut} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <ul className="mt-2 grid grid-cols-2 gap-1 text-sm">
                 {donut.map((d) => (
                   <li key={d.name} className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full" style={{ background: d.color }} />
+                    <span className="h-3 w-3 rounded-full ring-1 ring-slate-400/60" style={{ background: chartColor(d.color, dark) }} />
                     <span className="truncate">{d.name}</span>
-                    <span className="ml-auto font-semibold">{money(d.value)}</span>
+                    <span className="ml-auto font-semibold">{money(d.value)} <span className="font-normal text-slate-500">({share(d.value, donutTotal)})</span></span>
                   </li>
                 ))}
               </ul>
@@ -187,18 +207,18 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                 <ResponsiveContainer>
                   <PieChart>
                     <Pie isAnimationActive={false} data={invPie} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>
-                      {invPie.map((d) => <Cell key={d.name} fill={d.color} />)}
+                      {invPie.map((d) => <Cell key={d.name} fill={chartColor(d.color, dark)} stroke={dark ? "#94a3b8" : "#ffffff"} strokeWidth={1} />)}
                     </Pie>
-                    <Tooltip formatter={tip} />
+                    <Tooltip formatter={tipInv} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <ul className="mt-2 grid grid-cols-2 gap-1 text-sm">
                 {invPie.map((d) => (
                   <li key={d.name} className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full" style={{ background: d.color }} />
+                    <span className="h-3 w-3 rounded-full ring-1 ring-slate-400/60" style={{ background: chartColor(d.color, dark) }} />
                     <span className="truncate">{d.name}</span>
-                    <span className="ml-auto font-semibold">{money(d.value)}</span>
+                    <span className="ml-auto font-semibold">{money(d.value)} <span className="font-normal text-slate-500">({share(d.value, invTotal)})</span></span>
                   </li>
                 ))}
               </ul>

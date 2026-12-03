@@ -119,8 +119,10 @@ type YM = { year: number; month: number }
 
 function build(lang: Lang) {
   const nf = new Intl.NumberFormat(lang === 'es' ? 'es-ES' : 'en-GB', { style: 'currency', currency: 'EUR' })
+  const pf = new Intl.NumberFormat(lang === 'es' ? 'es-ES' : 'en-GB', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
   return {
     lang,
+    percent: (n: number) => pf.format(n),
     t: (key: Key, vars?: Record<string, string | number>) =>
       DICTS[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars?.[k] ?? '')),
     money: (n: number) => nf.format(n),

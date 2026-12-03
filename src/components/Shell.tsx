@@ -3,6 +3,7 @@ import { BarChart3, CalendarDays, History, LogOut, Moon, Settings, Sun } from 'l
 import type { Repo } from '../lib/types'
 import { useFinance } from '../lib/useFinance'
 import { useI18n, type Key } from '../lib/i18n'
+import { useTheme } from '../lib/theme'
 import MonthPage from '../pages/MonthPage'
 import HistoryPage from '../pages/HistoryPage'
 import ChartsPage from '../pages/ChartsPage'
@@ -27,14 +28,9 @@ export default function Shell({ repo, demo, email, onSignOut }: Props) {
   const { t } = useI18n()
   const fin = useFinance(repo)
   const [tab, setTab] = useState<Tab>('mes')
-  const [dark, setDark] = useState(document.documentElement.classList.contains('dark'))
-
-  const toggleTheme = () => {
-    const next = !dark
-    document.documentElement.classList.toggle('dark', next)
-    localStorage.setItem('theme', next ? 'dark' : 'light')
-    setDark(next)
-  }
+  const { dark, setMode } = useTheme()
+  // Alterna rápido claro/oscuro desde la cabecera.
+  const toggleTheme = () => setMode(dark ? 'light' : 'dark')
 
   return (
     <div className="min-h-screen md:flex">

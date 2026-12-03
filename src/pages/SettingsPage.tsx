@@ -5,6 +5,7 @@ import type { CategoryKind, InvestmentType } from '../lib/types'
 import { downloadCsv, parseAmount } from '../lib/format'
 import { useI18n, type Lang } from '../lib/i18n'
 import { usePaidEnabled } from '../lib/prefs'
+import { useTheme, type ThemeMode } from '../lib/theme'
 
 const INV_TYPES: InvestmentType[] = ['etf', 'fondo', 'acciones', 'cripto', 'otro']
 
@@ -52,6 +53,7 @@ export default function SettingsPage({ fin, email, demo }: { fin: Finance; email
   const i18n = useI18n()
   const { t, lang, setLang } = i18n
   const [usePaid, setUsePaid] = usePaidEnabled()
+  const { mode, setMode } = useTheme()
   const { data, act, repo } = fin
   if (!data) return null
 
@@ -77,6 +79,14 @@ export default function SettingsPage({ fin, email, demo }: { fin: Finance; email
         <select className="w-full sm:w-48" value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t('set.language')}>
           <option value="es">Español</option>
           <option value="en">English</option>
+        </select>
+      </Section>
+
+      <Section title={t('set.theme')}>
+        <select className="w-full sm:w-48" value={mode} onChange={(e) => setMode(e.target.value as ThemeMode)} aria-label={t('set.theme')}>
+          <option value="system">{t('set.themeSystem')}</option>
+          <option value="light">{t('common.light')}</option>
+          <option value="dark">{t('common.dark')}</option>
         </select>
       </Section>
 

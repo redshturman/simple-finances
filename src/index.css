@@ -10,6 +10,24 @@
   select {
     @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-base dark:border-slate-700 dark:bg-slate-800;
   }
+  input::placeholder {
+    @apply dark:text-slate-500;
+  }
+  .dark .recharts-cartesian-axis-tick-value,
+  .dark .recharts-legend-item-text {
+    fill: #cbd5e1;
+    color: #cbd5e1 !important;
+  }
+  .dark .recharts-cartesian-grid line {
+    stroke: #475569;
+  }
+  .dark .recharts-default-tooltip {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  .dark .recharts-tooltip-label {
+    color: #e2e8f0;
+  }
 }
 
 @layer components {

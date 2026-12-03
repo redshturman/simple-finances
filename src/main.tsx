@@ -5,7 +5,9 @@ import './index.css'
 import App from './App'
 import { I18nProvider } from './lib/i18n'
 
-if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
+import { applyTheme } from './lib/theme'
+
+applyTheme()
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(

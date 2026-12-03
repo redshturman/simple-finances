@@ -48,6 +48,18 @@ export function savingTotals(data: Data, monthId: string) {
   return { ahorro, inversion }
 }
 
+export function incomeTotal(data: Data, monthId: string) {
+  return data.income.filter((i) => i.month_id === monthId).reduce((s, i) => s + i.amount, 0)
+}
+
+/** Lo que queda = ingresos - gastos netos (gastos - reembolsos) - ahorro - inversión. */
+export function monthSummary(data: Data, monthId: string) {
+  const t = totals(data.expenses.filter((e) => e.month_id === monthId), data)
+  const s = savingTotals(data, monthId)
+  const ingresos = incomeTotal(data, monthId)
+  return { ingresos, ...t, ...s, resto: ingresos - t.neto - s.ahorro - s.inversion }
+}
+
 export function toCsv(data: Data, i: Money): string {
   const bank = new Map(data.banks.map((a) => [a.id, a.name]))
   const cat = new Map(data.categories.map((c) => [c.id, c.name]))
@@ -75,6 +87,13 @@ export function toCsv(data: Data, i: Money): string {
       label(s.month_id), i.t(s.kind === 'ahorro' ? 'csv.saving' : 'csv.investment'), '', '',
       q(inv.get(s.investment_id ?? '') ?? ''), num(s.amount), '',
     ].join(';'))
+  }
+  for (const n of [...data.income].sort((a, b) => order(a.month_id) - order(b.month_id))) {
+    rows.push([label(n.month_id), i.t('csv.income'), '', '', q(n.name), num(n.amount), ''].join(';'))
+  }
+  for (const m of [...data.months].sort((a, b) => monthKey(a) - monthKey(b))) {
+    const s = monthSummary(data, m.id)
+    rows.push([label(m.id), i.t('csv.remaining'), '', '', '', num(round2(s.resto)), ''].join(';'))
   }
   return '\uFEFF' + rows.join('\n')
 }

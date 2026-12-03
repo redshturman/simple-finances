@@ -11,7 +11,8 @@ export default function CopyPrevButton({ fin, onDone }: { fin: Finance; onDone?:
   const [picking, setPicking] = useState(false)
   if (!data || !month) return null
   const count = (id: string) =>
-    data.expenses.filter((e) => e.month_id === id).length + data.savings.filter((s) => s.month_id === id).length
+    data.expenses.filter((e) => e.month_id === id).length + data.savings.filter((s) => s.month_id === id).length +
+    data.income.filter((i) => i.month_id === id).length
   const sources = data.months
     .filter((m) => m.id !== month.id && count(m.id) > 0)
     .sort((a, b) => monthKey(b) - monthKey(a))

@@ -52,6 +52,13 @@ export interface SavingEntry {
   amount: number
 }
 
+export interface IncomeEntry {
+  id: string
+  month_id: string
+  name: string
+  amount: number
+}
+
 export interface Data {
   household: Household
   banks: Bank[]
@@ -61,6 +68,7 @@ export interface Data {
   expenses: Expense[]
   investments: Investment[]
   savings: SavingEntry[]
+  income: IncomeEntry[]
 }
 
 type New<T extends { id: string }> = Omit<T, 'id'> & { id?: string }
@@ -81,5 +89,7 @@ export interface Repo {
   deleteInvestment(id: string): Promise<void>
   saveSaving(s: New<SavingEntry>): Promise<void>
   deleteSaving(id: string): Promise<void>
+  saveIncome(i: New<IncomeEntry>): Promise<void>
+  deleteIncome(id: string): Promise<void>
   copyMonth(fromId: string, toId: string): Promise<number>
 }

@@ -1,9 +1,9 @@
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
+  Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import type { Finance } from '../lib/useFinance'
-import { monthKey, round2, savingTotals, totals } from '../lib/format'
+import { monthKey, monthSummary, round2, savingTotals, totals } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import MonthSwitcher from '../components/MonthSwitcher'
 
@@ -38,6 +38,15 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
     const s = savingTotals(data, m.id)
     return { mes: monthShort(m), [t('sav.saving')]: round2(s.ahorro), [t('sav.investment')]: round2(s.inversion) }
   })
+
+  const incEvo = sortedMonths.map((m) => {
+    const s = monthSummary(data, m.id)
+    return {
+      mes: monthShort(m), [t('chart.income')]: round2(s.ingresos), [t('chart.spent')]: round2(s.neto),
+      [t('chart.remaining')]: round2(s.resto),
+    }
+  })
+  const hasInc = data.income.length > 0
 
   const budget = data.budgets.map((b) => ({
     name: b.name,
@@ -107,6 +116,26 @@ export default function ChartsPage({ fin }: { fin: Finance }) {
                   <Bar dataKey={t('chart.budgetS')} fill="#38bdf8" radius={[6, 6, 0, 0]} />
                   <Bar dataKey={t('chart.real')} fill="#f97316" radius={[6, 6, 0, 0]} />
                 </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </section>
+
+        <section className="card lg:col-span-2">
+          <h2 className="mb-2 font-bold">{t('chart.incVsSpend')}</h2>
+          {!hasInc ? empty : (
+            <div className="h-72">
+              <ResponsiveContainer>
+                <ComposedChart data={incEvo}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis dataKey="mes" />
+                  <YAxis />
+                  <Tooltip formatter={tip} />
+                  <Legend />
+                  <Bar dataKey={t('chart.income')} fill="#10b981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey={t('chart.spent')} fill="#f97316" radius={[6, 6, 0, 0]} />
+                  <Line type="monotone" dataKey={t('chart.remaining')} stroke="#0ea5e9" strokeWidth={3} dot={{ r: 4 }} />
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           )}

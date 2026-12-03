@@ -13,7 +13,7 @@ PWA para sustituir la hoja de cálculo mensual: gastos por banco, categorías co
 - La app **no trae nada predefinido**: empiezas vacío y creas tus bancos, categorías, presupuestos e inversiones.
 - Modo oscuro, instalable (PWA) y responsive.
 
-Cómo se calcula: *Total del mes = gastos − reembolsos*. Las categorías de tipo **reembolso** son dinero que te devuelven. El ahorro y la inversión se apuntan aparte y no cuentan en el total del mes. El gasto real de cada presupuesto es la suma de los gastos del mes en su categoría.
+Cómo se calcula: *Total del mes = gastos − reembolsos*. **Lo que queda = ingresos − (gastos − reembolsos) − ahorro − inversión** (en rojo si es negativo). Los **ingresos** se apuntan por mes (uno o varios, p. ej. nómina y extras) y también se copian con “Copiar mes”. Las categorías de tipo **reembolso** son dinero que te devuelven. El ahorro y la inversión se apuntan aparte y no cuentan en el total del mes. El gasto real de cada presupuesto es la suma de los gastos del mes en su categoría.
 
 ## Probar en local (modo demo)
 
@@ -33,7 +33,7 @@ Otros scripts: `npm run build`, `npm run typecheck`, `npm run lint`.
 ### 1. Crear el proyecto en Supabase
 
 1. Entra en <https://supabase.com>, crea cuenta (plan gratuito) y pulsa **New project**. Elige región EU y una contraseña de base de datos (guárdala).
-2. Ve a **SQL Editor → New query**, pega todo el contenido de [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) y pulsa **Run**. Crea las tablas, las políticas de seguridad (RLS) y las funciones.
+2. Ve a **SQL Editor → New query**, pega el contenido de [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) y pulsa **Run**; después haz lo mismo con [`supabase/migrations/002_income.sql`](supabase/migrations/002_income.sql) (ingresos). Crean las tablas, las políticas de seguridad (RLS) y las funciones.
 3. Ve a **Project Settings → API** y copia la **Project URL** y la clave **anon public**.
 4. (Opcional) En **Authentication → Providers → Email** desactiva “Confirm email” si no quieres confirmar por correo al registrarte.
 5. En **Authentication → URL Configuration** pon como *Site URL* la URL final de Vercel cuando la tengas (paso 3).

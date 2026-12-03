@@ -1,4 +1,4 @@
-import type { Bank, Budget, Category, Data, Expense, Investment, MonthRow, Repo, SavingEntry } from './types'
+import type { Bank, Budget, Category, Data, Expense, IncomeEntry, Investment, MonthRow, Repo, SavingEntry } from './types'
 
 // Modo demo: datos guardados en localStorage (solo este navegador). Empieza vacío.
 const KEY = 'finanzas-demo-v2'
@@ -6,10 +6,10 @@ const uid = () => crypto.randomUUID()
 
 function read(): Data {
   const raw = localStorage.getItem(KEY)
-  if (raw) return JSON.parse(raw) as Data
+  if (raw) return { ...(JSON.parse(raw) as Data), income: (JSON.parse(raw) as Data).income ?? [] }
   const d: Data = {
     household: { id: 'demo', name: 'Demo', invite_code: 'demo' },
-    banks: [], categories: [], budgets: [], months: [], expenses: [], investments: [], savings: [],
+    banks: [], categories: [], budgets: [], months: [], expenses: [], investments: [], savings: [], income: [],
   }
   localStorage.setItem(KEY, JSON.stringify(d))
   return d
@@ -65,14 +65,18 @@ export function localRepo(): Repo {
       }),
     saveSaving: (s) => mutate((d) => upsert<SavingEntry>(d.savings, s)),
     deleteSaving: (id) => mutate((d) => void (d.savings = d.savings.filter((s) => s.id !== id))),
+    saveIncome: (i) => mutate((d) => upsert<IncomeEntry>(d.income, i)),
+    deleteIncome: (id) => mutate((d) => void (d.income = d.income.filter((i) => i.id !== id))),
     async copyMonth(fromId, toId) {
       const d = read()
       const ex = d.expenses.filter((e) => e.month_id === fromId)
       const sv = d.savings.filter((s) => s.month_id === fromId)
+      const inc = d.income.filter((i) => i.month_id === fromId)
       ex.forEach((e) => d.expenses.push({ ...e, id: uid(), month_id: toId, paid: false }))
       sv.forEach((s) => d.savings.push({ ...s, id: uid(), month_id: toId }))
+      inc.forEach((i) => d.income.push({ ...i, id: uid(), month_id: toId }))
       write(d)
-      return ex.length + sv.length
+      return ex.length + sv.length + inc.length
     },
   }
 }

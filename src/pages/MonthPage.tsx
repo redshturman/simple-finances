@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Finance } from '../lib/useFinance'
-import type { Expense, SavingEntry } from '../lib/types'
-import { savingTotals, totals } from '../lib/format'
+import type { Expense, IncomeEntry, SavingEntry } from '../lib/types'
+import { monthSummary, savingTotals, totals } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import { usePaidEnabled } from '../lib/prefs'
 import MonthSwitcher from '../components/MonthSwitcher'
 import CopyPrevButton from '../components/CopyPrevButton'
 import ExpenseDialog from '../components/ExpenseDialog'
 import SavingDialog from '../components/SavingDialog'
+import IncomeDialog from '../components/IncomeDialog'
 
 function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
@@ -25,11 +26,14 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
   const { data, month, act, repo, key, setKey } = fin
   const [editing, setEditing] = useState<Partial<Expense> | null>(null)
   const [saving, setSaving] = useState<Partial<SavingEntry> | null>(null)
+  const [incomeEdit, setIncomeEdit] = useState<Partial<IncomeEntry> | null>(null)
   if (!data) return null
 
   const expenses = month ? data.expenses.filter((e) => e.month_id === month.id) : []
   const entries = month ? data.savings.filter((s) => s.month_id === month.id) : []
   const t0 = totals(expenses, data)
+  const incomes = month ? data.income.filter((i) => i.month_id === month.id) : []
+  const sum = month ? monthSummary(data, month.id) : { ingresos: 0, neto: 0, ahorro: 0, inversion: 0, resto: 0 }
   const st = month ? savingTotals(data, month.id) : { ahorro: 0, inversion: 0 }
   const cat = new Map(data.categories.map((c) => [c.id, c]))
   const inv = new Map(data.investments.map((i) => [i.id, i]))
@@ -44,6 +48,12 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
     if (!month) return
     setSaving(null)
     void act(() => repo.saveSaving({ ...e, month_id: month.id }))
+  }
+
+  const saveIncome = (e: Omit<IncomeEntry, 'id' | 'month_id'> & { id?: string }) => {
+    if (!month) return
+    setIncomeEdit(null)
+    void act(() => repo.saveIncome({ ...e, month_id: month.id }))
   }
 
   const card = (id: string, name: string, color: string, list: Expense[]) => {
@@ -109,7 +119,7 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MonthSwitcher k={key} onChange={setKey} />
         <div className="flex flex-wrap gap-2">
-          {expenses.length === 0 && entries.length === 0 && <CopyPrevButton fin={fin} />}
+          {expenses.length === 0 && entries.length === 0 && incomes.length === 0 && <CopyPrevButton fin={fin} />}
           <button className="btn-primary" onClick={() => setEditing({})}>
             <Plus className="h-4 w-4" /> {t('month.new')}
           </button>
@@ -123,6 +133,15 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
           <button className="btn-primary" onClick={goSettings}>{t('empty.go')}</button>
         </div>
       )}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label={t('inc.total')} value={money(sum.ingresos)} tone="bg-gradient-to-br from-emerald-500 to-green-600" />
+        <Stat label={t('month.spent')} value={money(sum.neto)} tone="bg-gradient-to-br from-rose-500 to-orange-500" />
+        <Stat label={t('sav.title')} value={money(sum.ahorro + sum.inversion)} tone="bg-gradient-to-br from-indigo-500 to-sky-500" />
+        <Stat label={t('month.remaining')} value={money(sum.resto)}
+          tone={sum.resto < 0 ? 'bg-gradient-to-br from-red-600 to-red-800 ring-2 ring-red-300' : 'bg-gradient-to-br from-teal-500 to-cyan-600'} />
+      </div>
+      <p className="-mt-3 text-xs text-slate-500">{t('month.formula')}</p>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t('month.total')} value={money(t0.neto)} tone="bg-gradient-to-br from-emerald-500 to-teal-600" />
@@ -195,7 +214,37 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
         </button>
       </section>
 
+      <section className="card overflow-hidden !p-0">
+        <header className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-emerald-500 to-green-600 px-4 py-3 text-white">
+          <h2 className="font-bold">{t('inc.title')}</h2>
+          <span className="text-lg font-extrabold">{money(sum.ingresos)}</span>
+        </header>
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {incomes.length === 0 && <li className="px-4 py-3 text-sm text-slate-400">{t('inc.none')}</li>}
+          {incomes.map((n) => (
+            <li key={n.id} className="flex items-center gap-2 px-3 py-2">
+              <span className="min-w-0 flex-1 truncate font-medium">{n.name}</span>
+              <span className="font-semibold tabular-nums text-emerald-600">{money(n.amount)}</span>
+              <button className="p-1 text-slate-400 hover:text-sky-500" aria-label={t('common.edit')} onClick={() => setIncomeEdit(n)}>
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button className="p-1 text-slate-400 hover:text-rose-500" aria-label={t('common.delete')}
+                onClick={() => { if (confirm(t('month.confirmDel', { name: n.name }))) void act(() => repo.deleteIncome(n.id)) }}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button
+          className="w-full px-4 py-2 text-left text-sm font-semibold text-emerald-600 hover:bg-slate-50 dark:hover:bg-slate-800"
+          onClick={() => setIncomeEdit({})}
+        >
+          {t('inc.add')}
+        </button>
+      </section>
+
       <ExpenseDialog data={data} expense={editing} onClose={() => setEditing(null)} onSave={save} />
+      <IncomeDialog entry={incomeEdit} onClose={() => setIncomeEdit(null)} onSave={saveIncome} />
       <SavingDialog data={data} entry={saving} onClose={() => setSaving(null)} onSave={saveSaving} />
     </div>
   )

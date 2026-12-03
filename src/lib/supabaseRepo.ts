@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Data, Expense, Household, Repo, SavingEntry } from './types'
+import type { Data, Expense, Household, IncomeEntry, Repo, SavingEntry } from './types'
 
 export async function fetchHousehold(sb: SupabaseClient): Promise<Household | null> {
   const { data, error } = await sb.from('households').select('id,name,invite_code').limit(1)
@@ -28,7 +28,7 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
 
   return {
     async load(): Promise<Data> {
-      const [banks, categories, budgets, months, expenses, investments, savings] = await Promise.all([
+      const [banks, categories, budgets, months, expenses, investments, savings, income] = await Promise.all([
         list<Data['banks'][number]>('banks', 'position'),
         list<Data['categories'][number]>('categories', 'name'),
         list<Data['budgets'][number]>('budgets', 'name'),
@@ -36,6 +36,7 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
         list<Expense>('expenses', 'created_at'),
         list<Data['investments'][number]>('investments', 'name'),
         list<SavingEntry>('savings_entries', 'created_at'),
+        list<IncomeEntry>('income_entries', 'created_at'),
       ])
       return {
         household,
@@ -46,6 +47,7 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
         expenses: expenses.map((e) => ({ ...e, amount: Number(e.amount) })),
         investments,
         savings: savings.map((s) => ({ ...s, amount: Number(s.amount) })),
+        income: income.map((i) => ({ ...i, amount: Number(i.amount) })),
       }
     },
     async ensureMonth(year, month) {
@@ -69,13 +71,20 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
     deleteInvestment: (id) => remove('investments', id),
     saveSaving: (s) => upsert('savings_entries', s),
     deleteSaving: (id) => remove('savings_entries', id),
+    saveIncome: (i) => upsert('income_entries', i),
+    deleteIncome: (id) => remove('income_entries', id),
     async copyMonth(fromId, toId) {
-      const [ex, sv] = await Promise.all([
+      const [ex, sv, inc] = await Promise.all([
         sb.from('expenses').select('*').eq('month_id', fromId),
         sb.from('savings_entries').select('*').eq('month_id', fromId),
+        sb.from('income_entries').select('*').eq('month_id', fromId),
       ])
       check(ex.error)
       check(sv.error)
+      check(inc.error)
+      const income = (inc.data ?? []).map((i: IncomeEntry) => ({
+        household_id: hid, month_id: toId, name: i.name, amount: i.amount,
+      }))
       const expenses = (ex.data ?? []).map((e: Expense) => ({
         household_id: hid, month_id: toId, bank_id: e.bank_id, category_id: e.category_id,
         name: e.name, amount: e.amount, paid: false,
@@ -85,7 +94,8 @@ export function supabaseRepo(sb: SupabaseClient, household: Household): Repo {
       }))
       if (expenses.length) check((await sb.from('expenses').insert(expenses)).error)
       if (savings.length) check((await sb.from('savings_entries').insert(savings)).error)
-      return expenses.length + savings.length
+      if (income.length) check((await sb.from('income_entries').insert(income)).error)
+      return expenses.length + savings.length + income.length
     },
   }
 }

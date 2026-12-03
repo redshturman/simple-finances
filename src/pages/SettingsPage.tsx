@@ -4,6 +4,7 @@ import type { Finance } from '../lib/useFinance'
 import type { CategoryKind, InvestmentType } from '../lib/types'
 import { downloadCsv, parseAmount } from '../lib/format'
 import { useI18n, type Lang } from '../lib/i18n'
+import { usePaidEnabled } from '../lib/prefs'
 
 const INV_TYPES: InvestmentType[] = ['etf', 'fondo', 'acciones', 'cripto', 'otro']
 
@@ -50,6 +51,7 @@ function AddForm({ placeholder, onAdd }: { placeholder: string; onAdd: (name: st
 export default function SettingsPage({ fin, email, demo }: { fin: Finance; email?: string; demo?: boolean }) {
   const i18n = useI18n()
   const { t, lang, setLang } = i18n
+  const [usePaid, setUsePaid] = usePaidEnabled()
   const { data, act, repo } = fin
   if (!data) return null
 
@@ -76,6 +78,14 @@ export default function SettingsPage({ fin, email, demo }: { fin: Finance; email
           <option value="es">Español</option>
           <option value="en">English</option>
         </select>
+      </Section>
+
+      <Section title={t('set.paid')}>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="h-4 w-4" checked={usePaid} onChange={(e) => setUsePaid(e.target.checked)} />
+          {t('set.paidOn')}
+        </label>
+        <p className="text-xs text-slate-500">{t('set.paidHint')}</p>
       </Section>
 
       <Section title={t('set.household')}>

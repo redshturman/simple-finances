@@ -6,7 +6,7 @@ PWA para sustituir la hoja de cálculo mensual: gastos por banco, categorías co
 
 ## Funciones
 
-- **Mes**: tarjetas de colores por banco, totales automáticos, check de “pagado”, añadir/editar/eliminar rápido, tarjetas de presupuesto fijo y sección **Ahorro e inversión** (cuánto ahorras, cuánto inviertes y en qué inversión).
+- **Mes**: tarjetas de colores por banco, totales automáticos, check de “pagado” (opcional, se activa en Ajustes; desactivado por defecto), añadir/editar/eliminar rápido, tarjetas de presupuesto fijo y sección **Ahorro e inversión** (cuánto ahorras, cuánto inviertes y en qué inversión).
 - **Historial**: todos los meses con su total, botón **Copiar mes anterior** (los gastos se copian como “no pagados”) y exportación a **CSV**.
 - **Gráficos**: donut por categoría, evolución mensual, presupuesto vs real, ahorro vs inversión por mes y reparto por inversión.
 - **Ajustes**: idioma (Español/English), bancos, categorías (con color y tipo *reembolso*), presupuestos, inversiones y código de invitación.

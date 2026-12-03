@@ -4,6 +4,7 @@ import type { Finance } from '../lib/useFinance'
 import type { Expense, SavingEntry } from '../lib/types'
 import { savingTotals, totals } from '../lib/format'
 import { useI18n } from '../lib/i18n'
+import { usePaidEnabled } from '../lib/prefs'
 import MonthSwitcher from '../components/MonthSwitcher'
 import CopyPrevButton from '../components/CopyPrevButton'
 import ExpenseDialog from '../components/ExpenseDialog'
@@ -20,6 +21,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: stri
 
 export default function MonthPage({ fin, goSettings }: { fin: Finance; goSettings: () => void }) {
   const { t, money } = useI18n()
+  const [usePaid] = usePaidEnabled()
   const { data, month, act, repo, key, setKey } = fin
   const [editing, setEditing] = useState<Partial<Expense> | null>(null)
   const [saving, setSaving] = useState<Partial<SavingEntry> | null>(null)
@@ -59,7 +61,7 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
             const isRefund = c?.kind === 'reembolso'
             return (
               <li key={e.id} className="flex items-center gap-2 px-3 py-2">
-                <button
+                {usePaid && <button
                   role="checkbox"
                   aria-checked={e.paid}
                   aria-label={t('month.paid', { name: e.name })}
@@ -69,9 +71,9 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
                   }`}
                 >
                   {e.paid && <Check className="h-4 w-4" />}
-                </button>
+                </button>}
                 <div className="min-w-0 flex-1">
-                  <div className={`truncate font-medium ${e.paid ? 'text-slate-400 line-through' : ''}`}>{e.name}</div>
+                  <div className={`truncate font-medium ${usePaid && e.paid ? 'text-slate-400 line-through' : ''}`}>{e.name}</div>
                   {c && (
                     <span className="inline-block rounded-full px-2 text-xs text-white" style={{ background: c.color }}>
                       {c.name}
@@ -126,7 +128,7 @@ export default function MonthPage({ fin, goSettings }: { fin: Finance; goSetting
         <Stat label={t('month.total')} value={money(t0.neto)} tone="bg-gradient-to-br from-emerald-500 to-teal-600" />
         <Stat label={t('month.expenses')} value={money(t0.gastos)} tone="bg-gradient-to-br from-rose-500 to-orange-500" />
         <Stat label={t('month.refunds')} value={money(t0.reembolsos)} tone="bg-gradient-to-br from-sky-500 to-indigo-500" />
-        <Stat label={t('month.pending')} value={money(t0.pendiente)} tone="bg-gradient-to-br from-amber-500 to-yellow-500" />
+        {usePaid && <Stat label={t('month.pending')} value={money(t0.pendiente)} tone="bg-gradient-to-br from-amber-500 to-yellow-500" />}
       </div>
 
       {data.budgets.length > 0 && (

@@ -2,12 +2,14 @@ import { Download } from 'lucide-react'
 import type { Finance } from '../lib/useFinance'
 import { downloadCsv, fromKey, monthKey, savingTotals, totals } from '../lib/format'
 import { useI18n } from '../lib/i18n'
+import { usePaidEnabled } from '../lib/prefs'
 import MonthSwitcher from '../components/MonthSwitcher'
 import CopyPrevButton from '../components/CopyPrevButton'
 
 export default function HistoryPage({ fin, goMonth }: { fin: Finance; goMonth: () => void }) {
   const i18n = useI18n()
   const { t, money, monthLabel } = i18n
+  const [usePaid] = usePaidEnabled()
   const { data, key, setKey } = fin
   if (!data) return null
   const rows = [...data.months]
@@ -47,7 +49,7 @@ export default function HistoryPage({ fin, goMonth }: { fin: Finance; goMonth: (
                 <span className="text-lg font-extrabold">{money(tt.neto)}</span>
               </div>
               <div className="mt-1 text-xs text-slate-500">
-                {t('hist.summary', { n, pending: money(tt.pendiente), refunds: money(tt.reembolsos) })}
+                {t(usePaid ? 'hist.summary' : 'hist.summaryNoPaid', { n, pending: money(tt.pendiente), refunds: money(tt.reembolsos) })}
               </div>
               <div className="text-xs text-indigo-500">{t('hist.sav', { s: money(s.ahorro), i: money(s.inversion) })}</div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, CalendarDays, History, LogOut, Moon, Settings, Sun } from 'lucide-react'
+import { BarChart3, PiggyBank, CalendarDays, History, LogOut, Moon, Settings, Sun } from 'lucide-react'
 import type { Repo } from '../lib/types'
 import { useFinance } from '../lib/useFinance'
 import { useI18n, type Key } from '../lib/i18n'
@@ -7,13 +7,15 @@ import { useTheme } from '../lib/theme'
 import MonthPage from '../pages/MonthPage'
 import HistoryPage from '../pages/HistoryPage'
 import ChartsPage from '../pages/ChartsPage'
+import StatsPage from '../pages/StatsPage'
 import SettingsPage from '../pages/SettingsPage'
 
-type Tab = 'mes' | 'historial' | 'graficos' | 'ajustes'
+type Tab = 'mes' | 'historial' | 'graficos' | 'inversiones' | 'ajustes'
 const TABS: { id: Tab; label: Key; icon: typeof History }[] = [
   { id: 'mes', label: 'nav.month', icon: CalendarDays },
   { id: 'historial', label: 'nav.history', icon: History },
   { id: 'graficos', label: 'nav.charts', icon: BarChart3 },
+  { id: 'inversiones', label: 'nav.invest', icon: PiggyBank },
   { id: 'ajustes', label: 'nav.settings', icon: Settings },
 ]
 
@@ -92,6 +94,8 @@ export default function Shell({ repo, demo, email, onSignOut }: Props) {
           <HistoryPage fin={fin} goMonth={() => setTab('mes')} />
         ) : tab === 'graficos' ? (
           <ChartsPage fin={fin} />
+        ) : tab === 'inversiones' ? (
+          <StatsPage fin={fin} />
         ) : (
           <SettingsPage fin={fin} email={email} demo={demo} />
         )}

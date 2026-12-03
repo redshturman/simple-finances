@@ -83,3 +83,7 @@ supabase/      migración SQL con RLS (sin datos precargados)
 ```
 
 Para regenerar los iconos PWA: `npm run icons`.
+
+## Resumen y estadisticas
+
+La pestana **Resumen** muestra totales y medias por mes de ingresos, gasto (bruto y neto de reembolsos), reembolsos, ahorro, inversion y lo que queda, con filtro Todo / Ano / Mes / Rango. Incluye desglose por categoria, banco e inversion (con porcentajes), evolucion y acumulados. Todo se calcula en el navegador con los datos ya cargados.

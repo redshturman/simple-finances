@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 export type Lang = 'es' | 'en'
 
 const es = {
+  'nav.invest': 'Resumen', 'st.title': 'Resumen y estadísticas', 'st.all': 'Todo', 'st.year': 'Año', 'st.month': 'Mes', 'st.range': 'Rango', 'st.from': 'Desde', 'st.to': 'Hasta', 'st.months': 'meses con datos: {n}', 'st.income': 'Ingresos', 'st.gross': 'Gastos (bruto)', 'st.refunds': 'Reembolsos', 'st.net': 'Gasto neto', 'st.saved': 'Ahorro', 'st.invested': 'Inversión', 'st.remaining': 'Lo que queda', 'st.total': 'Total', 'st.avg': 'Media / mes', 'st.byCat': 'Gasto por categoría', 'st.byBank': 'Gasto por banco', 'st.byInv': 'Reparto por inversión', 'st.invYear': 'Inversión por año', 'st.perMonth': 'Detalle por mes', 'st.cumul': 'Acumulado de ahorro e inversión', 'st.evo': 'Ingresos, gasto y lo que queda', 'st.share': '%', 'st.none': 'Sin asignar', 'st.noRange': 'No hay meses en este periodo',
   'nav.month': 'Mes', 'nav.history': 'Historial', 'nav.charts': 'Gráficos', 'nav.settings': 'Ajustes',
   'common.cancel': 'Cancelar', 'common.save': 'Guardar', 'common.add': 'Añadir', 'common.delete': 'Eliminar',
   'common.edit': 'Editar', 'common.loading': 'Cargando…', 'common.signOut': 'Salir', 'common.light': 'Claro',
@@ -57,6 +58,7 @@ const es = {
 export type Key = keyof typeof es
 
 const en: Record<Key, string> = {
+  'nav.invest': 'Summary', 'st.title': 'Summary & statistics', 'st.all': 'All time', 'st.year': 'Year', 'st.month': 'Month', 'st.range': 'Range', 'st.from': 'From', 'st.to': 'To', 'st.months': 'months with data: {n}', 'st.income': 'Income', 'st.gross': 'Expenses (gross)', 'st.refunds': 'Refunds', 'st.net': 'Net spending', 'st.saved': 'Savings', 'st.invested': 'Investment', 'st.remaining': 'Remaining', 'st.total': 'Total', 'st.avg': 'Avg / month', 'st.byCat': 'Spending by category', 'st.byBank': 'Spending by bank', 'st.byInv': 'Split by investment', 'st.invYear': 'Investment per year', 'st.perMonth': 'Monthly detail', 'st.cumul': 'Cumulative savings & investment', 'st.evo': 'Income, spending and remaining', 'st.share': '%', 'st.none': 'Unassigned', 'st.noRange': 'No months in this period',
   'nav.month': 'Month', 'nav.history': 'History', 'nav.charts': 'Charts', 'nav.settings': 'Settings',
   'common.cancel': 'Cancel', 'common.save': 'Save', 'common.add': 'Add', 'common.delete': 'Delete',
   'common.edit': 'Edit', 'common.loading': 'Loading…', 'common.signOut': 'Sign out', 'common.light': 'Light',
